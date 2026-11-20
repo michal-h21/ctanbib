@@ -131,6 +131,7 @@ Available options:
   -C,--ctanpath     Use the package's CTAN path as url (e.g.: /support/ctanbib)
   -e,--entrytype    (default manual)  Change entry type
   -h,--help         Print this message
+  -i,--input        (default "")  Read list of packages from a file
   -l,--labelformat  (default pkgname)  Change label format 
   -o,--output       (default "") Write output to a file instead of stdout
   -p,--pkgname      Wrap the package name in a \ctanbibpkgname command
@@ -181,6 +182,22 @@ if args.output and args.output ~= '""' then
   close = function()
     output_file:close()
   end
+end
+
+if args.input and args.input ~= '""' then
+  print("[ctanbib] Reading input from " .. args.input)
+  local input_file = io.open(args.input, "r")
+  if not input_file then
+    print("[ctanbib] Error: cannot open input file " .. args.input)
+    os.exit(1)
+  end
+  for line in input_file:lines() do
+    line = line:gsub("%#.*", "")
+    for pkgname in line:gmatch("%S+") do
+      table.insert(args, pkgname)
+    end
+  end
+  input_file:close()
 end
 
 -- manual is set by default in --entrytype, we don't want it to override the --ctan option
