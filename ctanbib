@@ -184,13 +184,26 @@ if args.output and args.output ~= '""' then
   end
 end
 
+local input_file
 if args.input and args.input ~= '""' then
-  print("[ctanbib] Reading input from " .. args.input)
-  local input_file = io.open(args.input, "r")
+  if args.input == "-" then
+    input_file = io.stdin
+  else
+    print("% [ctanbib] Reading input from " .. args.input)
+    input_file = io.open(args.input, "r")
+  end
   if not input_file then
     print("[ctanbib] Error: cannot open input file " .. args.input)
     os.exit(1)
   end
+elseif args[1] == "-" then
+  -- read from stdin if the first argument is '-'
+  input_file = io.stdin
+  -- don't forget to remove the '-' from the list of packages to process
+  args[1] = nil
+end
+
+if input_file then
   for line in input_file:lines() do
     line = line:gsub("%#.*", "")
     for pkgname in line:gmatch("%S+") do
