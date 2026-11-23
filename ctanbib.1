@@ -32,7 +32,10 @@ Change the BibTeX entry type. The default is \fImanual\fP.
 Print the help message.
 .TP
 \fB\-i, \-\-input\fP
-Read list of packages from a file
+Read list of packages from a file.  Each line may contain multiple
+package names separated by whitespace. Everything following a
+.B #
+character is treated as a comment and ignored until the end of the line.
 .TP
 \fB\-l, \-\-labelformat\fP \fIformat\fP
 Change the label format. The default is \fIpkgname\fP. See \fBLabel formats\fP.
