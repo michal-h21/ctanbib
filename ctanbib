@@ -173,7 +173,7 @@ if args.output and args.output ~= '""' then
   output_file = io.open(args.output, "w")
   if not output_file then
     print("% [ctanbib] Error: cannot open output file " .. args.output)
-    os.exit(1)
+    os.exit(2)
   end
   output = function(s)
     output_file:write(s .. "\n")
@@ -194,7 +194,7 @@ if args.input and args.input ~= '""' then
   end
   if not input_file then
     print("% [ctanbib] Error: cannot open input file " .. args.input)
-    os.exit(1)
+    os.exit(2)
   end
 elseif args[1] == "-" then
   -- read from stdin if the first argument is '-'
@@ -226,7 +226,7 @@ local pkgname = args[1]
 if not pkgname then 
   print "% [ctanbib] Error: missing package name"
   print(msg)
-  os.exit(1)
+  os.exit(2)
 end
 
 local authors_url = "https://ctan.org/xml/2.0/authors"
@@ -299,7 +299,7 @@ local fetch_author_list = function()
   local authors, msg = load_xml(authors_url, "<authors")
   if not authors then 
     print(msg)
-    os.exit()
+    os.exit(2)
   end
   author_list = {}
   for _, author in ipairs(authors:query_selector("author")) do
@@ -437,12 +437,19 @@ end
 
 if preamble then output(preamble) end
 
+local exit_code = 0
+
 for _, pkgname in ipairs(args) do
   local url = "https://ctan.org/xml/2.0/pkg/" .. pkgname .. "?author-name=true"
   local record, info = load_xml(url, "%<entry")
 
   if not verify_record(record) then
-    print("% [ctanbib] Cannot find entry for package "..pkgname)
+    local msg = "% [ctanbib] Cannot find entry for package "..pkgname
+    print(msg)
+    if output_file then
+      output(msg .. "\n")
+    end
+    exit_code = 1
   else
 
     -- root element is also saved, so we use this trick 
@@ -477,3 +484,4 @@ for _, pkgname in ipairs(args) do
 end
 
 close()
+os.exit(exit_code)
