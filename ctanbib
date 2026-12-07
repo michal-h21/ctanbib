@@ -19,6 +19,10 @@ local lapp = require "lapp-mk4"
 
 local label_separator = ":"
 
+local function get_surname(author)
+  return author:match("^([^,^%s]+)")
+end
+
 
 local label_formats = {
   {
@@ -65,7 +69,7 @@ local label_formats = {
       local author
       if pkginfo.author then
         -- get just the surname
-        author = pkginfo.author:match("^([^,^%s]+)") or pkginfo.author
+        author = get_surname(pkginfo.author) or pkginfo.author
       else
         author = pkginfo.pkgname
       end
@@ -146,6 +150,17 @@ Available label formats:
 
 -- Add list of available label formats to the help message
 msg = format_labels(msg, label_formats)
+
+msg = msg .. [[
+Custom label formats:
+Use %p for package name, %v for version, %d for date, %a for author's
+surname, %y for two-digit year, and %Y for four-digit year. Use %% for
+a literal percent sign.
+
+Multiple alternatives can be enclosed in braces. The first placeholder
+with an available value is used. For example, %{vdp} uses the version,
+date, or package name, in that order.
+]]
 
 
 local args = lapp(msg)
@@ -406,12 +421,61 @@ local get_copyright_date = function(record)
   end
 end
 
+local function get_short_year(date)
+  return date and date:match("^%d%d(%d%d)")
+end
+
+local function get_year(date)
+  return date and date:match("^(%d%d%d%d)")
+end
+
+local function format_short_codes_label(label_format, record)
+  -- the short codes are:
+  local t =  {
+    -- %p is the package name 
+    p = record.pkgname,
+    -- %v is the version of the package 
+    v = record.version,
+    -- %d the date in form isoxxx. maybe we must distinguish from %u urldate. 
+    d = record.date,
+    -- %a the author, but what if more than one? Maybe this is not a good idea. 
+    a = record.author and get_surname(record.author),
+    -- %y year 2 digits 
+    y = get_short_year(record.date),
+    -- %Y year 4 digits 
+    Y = get_year(record.date),
+    -- %k the key which is a fallback if neither of the wanted aspects is provided. 
+    -- I don't understand what that means
+    -- %% maybe literal %.
+    ["%"] = "%"
+  }
+  -- first expand %{abc} form, where each letter is one option, first that matches data is used
+  label_format = label_format:gsub("%%(%b{})", function(options)
+    local options = options:sub(2, -2) -- remove the parentheses
+    for i = 1, #options do
+      local option = options:sub(i, i)
+      if t[option] then
+      return t[option]
+      end
+    end
+  end)
+  -- and now expand the simple %x form
+  label_format = label_format:gsub("%%(.)", function(option)
+    return t[option] or ""
+  end)
+  return label_format
+end
+
 local function format_label(pkgname, record)
   record.pkgname = pkgname
   for _, format in ipairs(label_formats) do
     if format.name == args.labelformat then
       return format.cmd(record)
     end
+  end
+  if (args.labelformat:match("%%")) then
+    -- try format using short codes if the label format contains the % character
+    return format_short_codes_label(args.labelformat, record)
   end
   return pkgname
 end

@@ -59,7 +59,7 @@ Set the label separator. The default is a colon (\fI:\fP).
 Print version information.
 
 .SH LABEL FORMATS
-The following formats are available for \fB\-l, \-\-labelformat\fP:
+The following predefined formats are available for \fB\-l, \-\-labelformat\fP:
 .TP
 \fIpkgname\fP
 Use the package name as the label.
@@ -80,6 +80,41 @@ Use the package name and the year extracted from its date as the label.
 \fIauthor-year\fP
 Use the package author and the year extracted from its date as the label.
 If the author is not available, use the package name instead.
+
+Custom label formats can also be specified using the following
+placeholders:
+.TP
+.B %p
+Package name.
+.TP
+.B %v
+Package version.
+.TP
+.B %d
+Package date.
+.TP
+.B %a
+Package author's surname.
+.TP
+.B %y
+Two-digit year extracted from the package date.
+.TP
+.B %Y
+Four-digit year extracted from the package date.
+.TP
+.B %%
+A literal percent sign.
+
+Multiple alternatives can be specified inside braces. The first
+placeholder that has a corresponding value is used. This is useful
+when some package metadata may be missing.
+For example,
+.B %{vdp}
+uses the package version if available, otherwise the package date,
+and finally the package name.
+
+Placeholders without an available value are replaced with an empty
+string. Text outside placeholders is preserved.
 
 .SH EXAMPLES
 .EX
@@ -150,6 +185,22 @@ To use a custom label format and separator:
 .EX
 ctanbib -l author-year -s "-" latex
 .EE
+.PP
+To use short label formats:
+.EX
+ctanbib -l "%a:%y" latex hyperref
+.EE
+
+.SH EXIT STATUS
+.TP
+.B 0
+All packages were processed successfully.
+.TP
+.B 1
+Processing completed, but some packages could not be found.
+.TP
+.B 2
+A fatal error occurred and processing could not be completed.
 
 .SH SEE ALSO
 See ctanbib-doc.pdf (run: texdoc ctanbib) for more details.

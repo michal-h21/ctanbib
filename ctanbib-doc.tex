@@ -92,8 +92,32 @@ The \texttt{--labelformat} option accepts the following values:
     package name instead.
 \end{description}
 
+Custom label formats can also be specified using the following
+placeholders:
+
+\begin{description}
+\item[\texttt{\%p}] Package name.
+\item[\texttt{\%v}] Package version.
+\item[\texttt{\%d}] Package date.
+\item[\texttt{\%a}] Package author's surname.
+\item[\texttt{\%y}] Two-digit year extracted from the package date.
+\item[\texttt{\%Y}] Four-digit year extracted from the package date.
+\item[\texttt{\%\%}] A literal percent sign.
+\end{description}
+
+Multiple alternatives can be specified inside braces. The first
+placeholder with an available value is used. This is useful when some
+package metadata may be missing. For example, \verb|%{vdp}| uses
+the package version if available, otherwise the package date, and
+finally the package name.
+
+Placeholders without an available value are replaced with an empty
+string. Text outside placeholders is preserved.
+
 The \texttt{--separator} option changes the character used to separate
 individual parts of the label. The default separator is a colon.
+
+
 
 \section{Examples}
 
@@ -255,6 +279,21 @@ $ ctanbib -l author-year -s "-" latex
 }
 \end{verbatim}
 
+\subsection{Short label formats}
+
+\begin{verbatim}
+$ ctanbib -l "%a:%y" latex 
+\end{verbatim}
+
+\noindent produces the following entry:
+
+\begin{verbatim}
+@manual{Lamport:26,
+  ...
+}
+\end{verbatim}
+
+
 \subsection{Writing output to a file}
 
 The \texttt{--output} option writes the generated entries to a file instead
@@ -263,6 +302,15 @@ of standard output:
 \begin{verbatim}
 $ ctanbib -o ctanbib.bib latex hyperref
 \end{verbatim}
+
+.\section{Exit status}
+The command returns one of the following exit status codes:
+
+\begin{description}
+  \item[0] All requested packages were found and processed successfully.
+  \item[1] Processing completed, but one or more requested packages could not be found. Other packages were processed normally.
+  \item[2] A fatal error occurred that prevented processing from being completed.
+\end{description}
 
 \section{License}
 
@@ -283,6 +331,8 @@ script and its eventual release on CTAN. Herbert Voss added the
 \section{Changelog}
 
 \begin{changelog}
+  \change{2026-12-07}{Expanded documentation for the --labelformat option}
+  \change{2026-12-07}{Added support for custom label formats with placeholders and fallback alternatives}
   \change{2026-12-07}{Use exit code 0 for successful runs, 1 for warnings, and 2 for errors}
   \change{2026-12-07}{More consistent warning messages}
   \change{2026-12-07}{Continue processing when packages do not exist}
