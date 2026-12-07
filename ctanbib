@@ -169,10 +169,10 @@ end
 
 -- the check for '""' is due to how lapp handles default values for string arguments.
 if args.output and args.output ~= '""' then
-  print("[ctanbib] Writing output to " .. args.output)
+  print("% [ctanbib] Writing output to " .. args.output)
   output_file = io.open(args.output, "w")
   if not output_file then
-    print("[ctanbib] Error: cannot open output file " .. args.output)
+    print("% [ctanbib] Error: cannot open output file " .. args.output)
     os.exit(1)
   end
   output = function(s)
@@ -193,7 +193,7 @@ if args.input and args.input ~= '""' then
     input_file = io.open(args.input, "r")
   end
   if not input_file then
-    print("[ctanbib] Error: cannot open input file " .. args.input)
+    print("% [ctanbib] Error: cannot open input file " .. args.input)
     os.exit(1)
   end
 elseif args[1] == "-" then
@@ -224,7 +224,7 @@ label_separator = args.separator
 local pkgname = args[1]
 
 if not pkgname then 
-  print "[ctanbib] Error: missing package name"
+  print "% [ctanbib] Error: missing package name"
   print(msg)
   os.exit(1)
 end
@@ -442,7 +442,7 @@ for _, pkgname in ipairs(args) do
   local record, info = load_xml(url, "%<entry")
 
   if not verify_record(record) then
-    print("% Cannot find entry for package "..pkgname)
+    print("% [ctanbib] Cannot find entry for package "..pkgname)
   else
 
     -- root element is also saved, so we use this trick 
