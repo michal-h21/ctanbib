@@ -33,9 +33,10 @@ Print the help message.
 .TP
 \fB\-i, \-\-input\fP
 Read list of packages from a file.  Each line may contain multiple
-package names separated by whitespace. Everything following a
+package names separated by whitespace. 
+The
 .B #
-character is treated as a comment and ignored until the end of the line.
+character and everything following it on the same line are ignored as a comment.
 If
 .B -
 is used as the filename, package names are read from standard input.
