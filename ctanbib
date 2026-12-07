@@ -443,37 +443,37 @@ for _, pkgname in ipairs(args) do
 
   if not verify_record(record) then
     print("% Cannot find entry for package "..pkgname)
-    break
+  else
+
+    -- root element is also saved, so we use this trick 
+    -- local record = entry.entry
+
+    local e = {}
+
+    e.author = get_authors(record:query_selector("authorref"))
+    e.title = get_title(record)
+    e.subtitle = get_caption(record)
+    e.url = get_url(record, pkgname)
+    -- use the CTAN path as url for the CTAN type
+    if pkgurl then
+      e.url = ctan_url(record, pkgname)
+    elseif args.ctanpath then
+      e.url = ctan_path(record)
+    end
+    e.version, e.date = get_version(record)
+    if not e.date then 
+      e.date = get_copyright_date(record)
+    end
+    e.year = e.date and e.date:match("^(%d+)")
+    e.urldate = os.date("%Y-%m-%d")
+    e.package = format_label(pkgname, e)
+
+    local result = compile(bibtexformat, e)
+    -- update the bibliography type
+    result = result:gsub("^@manual", "@" .. bibtype)
+
+    output(result)
   end
-
-  -- root element is also saved, so we use this trick 
-  -- local record = entry.entry
-
-  local e = {}
-
-  e.author = get_authors(record:query_selector("authorref"))
-  e.title = get_title(record)
-  e.subtitle = get_caption(record)
-  e.url = get_url(record, pkgname)
-  -- use the CTAN path as url for the CTAN type
-  if pkgurl then
-    e.url = ctan_url(record, pkgname)
-  elseif args.ctanpath then
-    e.url = ctan_path(record)
-  end
-  e.version, e.date = get_version(record)
-  if not e.date then 
-    e.date = get_copyright_date(record)
-  end
-  e.year = e.date and e.date:match("^(%d+)")
-  e.urldate = os.date("%Y-%m-%d")
-  e.package = format_label(pkgname, e)
-
-  local result = compile(bibtexformat, e)
-  -- update the bibliography type
-  result = result:gsub("^@manual", "@" .. bibtype)
-
-  output(result)
 end
 
 close()
