@@ -99,6 +99,7 @@ placeholders:
 \item[\texttt{\%p}] Package name.
 \item[\texttt{\%v}] Package version.
 \item[\texttt{\%d}] Package date.
+\item[\texttt{\%k}] Sortkey, available only if the author is missing.
 \item[\texttt{\%a}] Package author's surname.
 \item[\texttt{\%y}] Two-digit year extracted from the package date.
 \item[\texttt{\%Y}] Four-digit year extracted from the package date.
@@ -331,6 +332,7 @@ script and its eventual release on CTAN. Herbert Voss added the
 \section{Changelog}
 
 \begin{changelog}
+  \change{2026-12-15}{Added key and sortkey to the default template, used only if author is missing}
   \change{2026-12-15}{Added support for conditionals in the package template}
   \change{2026-12-07}{Expanded documentation for the --labelformat option}
   \change{2026-12-07}{Added support for custom label formats with placeholders and fallback alternatives}
