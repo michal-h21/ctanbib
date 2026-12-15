@@ -1,0 +1,7 @@
+#!/usr/bin/env texlua
+-- this is version of curl intented for testing of ctanbib
+-- it just identifies and prints a testing fixture from the url
+local url = arg[#arg]
+
+io.stderr:write(url)
+print(url)
