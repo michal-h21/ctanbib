@@ -259,8 +259,8 @@ local bibtexformat = [[
   url = {$url},
   urldate = {$urldate}, 
 {?key  sortkey = {$key},
-  }date = {$date},
-{?version  version = {$version},
+}{?date  date = {$date},
+}{?version  version = {$version},
 }}
 ]]
 
@@ -381,7 +381,7 @@ end
 
 local get_key = function(record, pkgname)
   -- don't create key if there is an author
-  if record.author then return nil end
+  if record.author and record.author ~= "" then return nil end
   -- use package name as a key if there is no author
   return pkgname
 end
