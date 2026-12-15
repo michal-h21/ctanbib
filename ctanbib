@@ -258,10 +258,10 @@ local bibtexformat = [[
   author = {$author},
   url = {$url},
   urldate = {$urldate}, 
-  {?key sortkey = {$key},
+{?key  sortkey = {$key},
   }date = {$date},
-  version = {$version},
-}
+{?version  version = {$version},
+}}
 ]]
 
 if args.bibtex then
@@ -270,7 +270,7 @@ if args.bibtex then
   title = {$title},
   author = {$author},
   year = {$year},
-  {?key key = {$key},
+{?key  key = {$key},
   }note = {Package version $version, released $date. Available at \url{$url} (accessed $urldate).}
 }
 ]]
@@ -380,7 +380,10 @@ local get_title = function(record)
 end
 
 local get_key = function(record, pkgname)
-
+  -- don't create key if there is an author
+  if record.author then return nil end
+  -- use package name as a key if there is no author
+  return pkgname
 end
 
 local function verify_record(record)
@@ -510,7 +513,7 @@ local function replace_conditionals(balanced, records)
     if not inner:match("^%?") then return "{" ..  replace_conditionals(inner, records) .."}" end
     -- now try to find if the key exists
     return inner:gsub("^%?(.+)", function(inner)
-      local field, rest = inner:match("^(%w+)%s*(.+)")
+      local field, rest = inner:match("^(%w+)(.+)")
       if records[field] and records[field] ~= "" then
         return rest
       else
@@ -554,7 +557,6 @@ for _, pkgname in ipairs(args) do
     e.title = get_title(record)
     e.subtitle = get_caption(record)
     e.url = get_url(record, pkgname)
-    e.key = get_key(record, pkgname)
     -- use the CTAN path as url for the CTAN type
     if pkgurl then
       e.url = ctan_url(record, pkgname)
@@ -568,6 +570,7 @@ for _, pkgname in ipairs(args) do
     e.year = e.date and e.date:match("^(%d+)")
     e.urldate = os.date("%Y-%m-%d")
     e.package = format_label(pkgname, e)
+    e.key = get_key(e, pkgname)
 
     local result = compile(bibtexformat, e)
     -- update the bibliography type
