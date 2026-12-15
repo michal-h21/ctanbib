@@ -258,7 +258,8 @@ local bibtexformat = [[
   author = {$author},
   url = {$url},
   urldate = {$urldate}, 
-  date = {$date},
+  {?key sortkey = {$key},
+  }date = {$date},
   version = {$version},
 }
 ]]
@@ -269,7 +270,8 @@ if args.bibtex then
   title = {$title},
   author = {$author},
   year = {$year},
-  note = {Package version $version, released $date. Available at \url{$url} (accessed $urldate).}
+  {?key key = {$key},
+  }note = {Package version $version, released $date. Available at \url{$url} (accessed $urldate).}
 }
 ]]
 end
@@ -377,6 +379,10 @@ local get_title = function(record)
   return string.format(titleformat, bibtex_escape(title))
 end
 
+local get_key = function(record, pkgname)
+
+end
+
 local function verify_record(record)
   -- verify that we found a package
   if not record then return false end
@@ -438,6 +444,8 @@ local function format_short_codes_label(label_format, record)
     v = record.version,
     -- %d the date in form isoxxx. maybe we must distinguish from %u urldate. 
     d = record.date,
+    -- %k is the key used for sorting if no author is specified
+    k = record.key or record.pkgname,
     -- %a the author, but what if more than one? Maybe this is not a good idea. 
     a = record.author and get_surname(record.author),
     -- %y year 2 digits 
@@ -493,8 +501,28 @@ local ctan_path = function(record)
   return path
 end
 
+local function replace_conditionals(balanced, records)
+  -- replace the optional fields with the actual values if they exist, otherwise remove them
+  local template = balanced:gsub("(%b{})", function(balanced)
+    -- remove braces 
+    local inner = balanced:sub(2, -2)
+    -- we must process additional conditionals inside the braces, so we call the function recursively
+    if not inner:match("^%?") then return "{" ..  replace_conditionals(inner, records) .."}" end
+    -- now try to find if the key exists
+    return inner:gsub("^%?(.+)", function(inner)
+      local field, rest = inner:match("^(%w+)%s*(.+)")
+      if records[field] and records[field] ~= "" then
+        return rest
+      else
+        return ""
+      end
+    end)
+  end)
+  return template
+end
 
 local compile = function(template, records)
+  local template = replace_conditionals(template, records)
   return template:gsub("$([a-z]+)", function(a) 
     return records[a] or ""
   end)
@@ -526,6 +554,7 @@ for _, pkgname in ipairs(args) do
     e.title = get_title(record)
     e.subtitle = get_caption(record)
     e.url = get_url(record, pkgname)
+    e.key = get_key(record, pkgname)
     -- use the CTAN path as url for the CTAN type
     if pkgurl then
       e.url = ctan_url(record, pkgname)
