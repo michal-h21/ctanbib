@@ -448,7 +448,7 @@ local function format_short_codes_label(label_format, record)
     -- %d the date in form isoxxx. maybe we must distinguish from %u urldate. 
     d = record.date,
     -- %k is the key used for sorting if no author is specified
-    k = record.key or record.pkgname,
+    k = record.key,
     -- %a the author, but what if more than one? Maybe this is not a good idea. 
     a = record.author and get_surname(record.author),
     -- %y year 2 digits 
@@ -567,8 +567,8 @@ for _, pkgname in ipairs(args) do
     end
     e.year = e.date and e.date:match("^(%d+)")
     e.urldate = os.date("%Y-%m-%d")
-    e.package = format_label(pkgname, e)
     e.key = get_key(e, pkgname)
+    e.package = format_label(pkgname, e)
 
     local result = compile(bibtexformat, e)
     -- update the bibliography type
