@@ -455,9 +455,7 @@ local function format_short_codes_label(label_format, record)
     y = get_short_year(record.date),
     -- %Y year 4 digits 
     Y = get_year(record.date),
-    -- %k the key which is a fallback if neither of the wanted aspects is provided. 
-    -- I don't understand what that means
-    -- %% maybe literal %.
+    -- %% literal %.
     ["%"] = "%"
   }
   -- first expand %{abc} form, where each letter is one option, first that matches data is used
