@@ -495,10 +495,10 @@ local ctan_url = function(record, pkgname)
   return "https://ctan.org/pkg/"..pkgname
 end
 
-local ctan_path = function(record)
+local ctan_path = function(record, pkgname)
   local ctan = record:query_selector("ctan")[1]
   -- some package don't contain the CTAN path
-  if not ctan then return get_url(record) end
+  if not ctan then return get_url(record, pkgname) end
   local path = ctan:get_attribute("path")
   return path
 end
@@ -560,7 +560,7 @@ for _, pkgname in ipairs(args) do
     if pkgurl then
       e.url = ctan_url(record, pkgname)
     elseif args.ctanpath then
-      e.url = ctan_path(record)
+      e.url = ctan_path(record, pkgname)
     end
     e.version, e.date = get_version(record)
     if not e.date then 
