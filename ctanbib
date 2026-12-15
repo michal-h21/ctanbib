@@ -154,8 +154,9 @@ msg = format_labels(msg, label_formats)
 msg = msg .. [[
 Custom label formats:
 Use %p for package name, %v for version, %d for date, %a for author's
-surname, %y for two-digit year, and %Y for four-digit year. Use %% for
-a literal percent sign.
+surname, %y for two-digit year, %k for the fallback key 
+(package name if no author is available), and %Y for four-digit year. 
+Use %% for a literal percent sign.
 
 Multiple alternatives can be enclosed in braces. The first placeholder
 with an available value is used. For example, %{vdp} uses the version,
@@ -381,7 +382,7 @@ end
 
 local get_key = function(record, pkgname)
   -- don't create key if there is an author
-  if record.author and record.author ~= "" then return nil end
+  if record.author and record.author ~= "" and record.author ~="{}" then return nil end
   -- use package name as a key if there is no author
   return pkgname
 end
