@@ -1,0 +1,42 @@
+#!/usr/bin/env texlua
+
+local commands = {
+  { name = "test", msg = "Run ctanbib in the test mode. All argumensts are passed to ctanbib." },
+  { name = "plant", msg = "Save results of ctanbib for testing"}
+}
+
+local help = [[test-ctanbib <command> [<args>]
+Run ctanbib in the test mode. All arguments are passed to ctanbib.
+]]
+
+local function make_name(arg)
+  -- make a name for the test file based on the arguments
+  local name = table.concat(arg, "_")
+  name = name:gsub("[^%w]", "_")
+  return name
+end
+
+local cmd_hash = {}
+for i, cmd in ipairs(commands) do
+  help = help .. string.format("%-10s %s\n", cmd.name, cmd.msg)
+  cmd_hash[cmd.name] = cmd
+end
+
+if #arg < 1 then
+  io.stderr:write(help .."\n")
+  os.exit(1)
+end
+local command = arg[1]
+
+if not cmd_hash[command] then
+  io.stderr:write("Unknown command: " .. command .. "\n")
+  io.stderr:write(help .. "\n")
+  os.exit(1)
+end
+
+table.remove(arg, 1)
+
+if command == "test" then
+  print(make_name(arg))
+end
+
