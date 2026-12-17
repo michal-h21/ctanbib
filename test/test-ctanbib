@@ -9,11 +9,11 @@ local help = [[test-ctanbib <command> [<args>]
 Run ctanbib in the test mode. All arguments are passed to ctanbib.
 ]]
 
-local function make_name(arg)
+local function make_name(arg, filename_pattern)
   -- make a name for the test file based on the arguments
   local name = table.concat(arg, "_")
   name = name:gsub("[^%w]", "_")
-  return name
+  return string.format(filename_pattern, name)
 end
 
 local cmd_hash = {}
@@ -34,9 +34,12 @@ if not cmd_hash[command] then
   os.exit(1)
 end
 
+-- remove command from arguments
 table.remove(arg, 1)
 
+local filename_pattern = "fixtures/test%s.bib"
+
 if command == "test" then
-  print(make_name(arg))
+  print(make_name(arg, filename_pattern))
 end
 
