@@ -3,5 +3,25 @@
 -- it just identifies and prints a testing fixture from the url
 local url = arg[#arg]
 
-io.stderr:write(url)
-print(url)
+local function print_file(filename)
+  local f = io.open(filename, "r")
+  if not f then
+    io.stderr:write("Cannot open file: " .. filename .. "\n")
+    os.exit(1)
+  end
+  local content = f:read("*a")
+  f:close()
+  print(content)
+end
+
+
+if url:find("https://ctan.org/xml/2.0/authors", 1, true) then
+  print_file("fixtures/authors.xml")
+else
+  local pkgname = url:match("https://ctan.org/xml/2.0/pkg/(.-)%?author%-name=true")
+  print_file("fixtures/" .. pkgname .. ".xml")
+end
+
+
+-- io.stderr:write(url)
+-- print(url)
